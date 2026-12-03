@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="BusinessObjects/BusinessObjects.csproj" />
+  <Project Path="DataLayer/DataLayer.csproj" />
+  <Project Path="HospitalApp/HospitalApp.csproj" />
+  <Project Path="lab6.Tests/lab6.Tests.csproj" />
+  <Project Path="ServiceLayer/ServiceLayer.csproj" />
+</Solution>
