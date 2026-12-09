@@ -1,8 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
-
+// разница декодирования и кодирования -> отличие str(3ABC) и search(2ABC)  - и не будет работать тк коэффиценты разные
 namespace LAB1;
 
 public struct GeneticData
@@ -19,19 +20,67 @@ public struct GeneticData
     }
 }
 
+// решение const
+public static class GeneticsConstants
+{
+    public const string aminoOrder = "ACDEFGHIKLMNPQRSTVWY";
+};
+
+// решение файловой системы
+public class FileConfig
+{
+    public string SequencesFile { get; }
+    public string CommandsFile { get; }
+    public string OutputFile { get; }
+
+    private FileConfig(string sequences, string commands, string output)
+    {
+        SequencesFile = sequences;
+        CommandsFile = commands;
+        OutputFile = output;
+    }
+
+    
+    public static FileConfig Detect(string[] args)
+    {
+       
+        if (args.Length >= 3)
+            return new FileConfig(args[0], args[1], args[2]); // представление директории файла в виде коробки-аргументов 
+
+
+        string dir = args.FirstOrDefault() ?? "."; // "." - условная запись бери файлы из рабочей директории проекта
+
+        string seqFile = FindSingle(dir, "sequences*.txt");
+        string cmdFile = FindSingle(dir, "commands*.txt");
+
+        
+        string outFile = Path.Combine(dir, "genedata.txt");
+
+        return new FileConfig(seqFile, cmdFile, outFile);
+    }
+
+    private static string FindSingle(string dir, string pattern)
+    {
+        string file = Directory.GetFiles(dir, pattern).FirstOrDefault();
+
+        if (file == null)
+            throw new FileNotFoundException(
+                $"В папке '{Path.GetFullPath(dir)}' нет файла '{pattern}'");
+
+        return file;
+    }
+}
+
 public class Program
 {
     public static List<GeneticData> sequences = new List<GeneticData>();
-    public static readonly string aminoOrder = "ACDEFGHIKLMNPQRSTVWY";
 
-    public static void Main()
+    public static void Main(string[] args)
     {
-        string sequencesFile = "sequences.0.txt";
-        string commandsFile = "commands.0.txt";
-        string outputFile = "genedata.txt";
+        var config = FileConfig.Detect(args); 
 
-        ReadSequences(sequencesFile);
-        ExecuteCommands(commandsFile, outputFile);
+        ReadSequences(config.SequencesFile);
+        ExecuteCommands(config.CommandsFile, config.OutputFile);
     }
 
     public static void ResetSequences()
@@ -199,7 +248,7 @@ public class Program
         amino = 'A';
         count = -1;
 
-        foreach (char c in aminoOrder)
+        foreach (char c in GeneticsConstants.aminoOrder)
         {
             int cnt;
             if (freq.TryGetValue(c, out cnt))
